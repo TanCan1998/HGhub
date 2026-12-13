@@ -1,0 +1,40 @@
+name: Sync upstream
+
+on:
+  schedule:
+    - cron: '17 2 * * *' # 10:17 China Standard Time
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream-main
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: ${{ github.repository_id == '1449940548' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the fork's default branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          fetch-tags: false
+      - name: Merge upstream main
+        shell: bash
+        run: |
+          git fetch --no-tags https://github.com/Minireel/HGhub.git \
+            refs/heads/main:refs/remotes/upstream/main
+          if git merge-base --is-ancestor refs/remotes/upstream/main HEAD; then
+            echo 'Upstream main is already merged.'
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git merge --no-edit refs/remotes/upstream/main
+          git push origin HEAD:refs/heads/main
