@@ -24,8 +24,14 @@ jobs:
           ref: main
           fetch-depth: 0
           fetch-tags: false
+          # github.token 不允许推送改动 .github/workflows 的提交。
+          # 配置带 repo + workflow 权限的 SYNC_TOKEN（PAT 或 GitHub App 令牌）后，
+          # 上游工作流变更才能和其余内容一起同步。
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
       - name: Merge upstream main
         shell: bash
+        env:
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
         run: |
           git fetch --no-tags https://github.com/Minireel/HGhub.git \
             refs/heads/main:refs/remotes/upstream/main
@@ -37,4 +43,14 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git merge --no-edit refs/remotes/upstream/main
+
+          if [ -z "$SYNC_TOKEN" ] && ! git diff --quiet HEAD^1 HEAD -- .github/workflows; then
+            echo '::warning::github.token cannot update .github/workflows. Skipped upstream workflow changes:'
+            git diff --name-status HEAD^1 HEAD -- .github/workflows
+            echo '::warning::Add a SYNC_TOKEN secret with workflow permission to sync them next time.'
+            git rm -r --quiet .github/workflows
+            git checkout HEAD^1 -- .github/workflows
+            git commit --amend --no-edit
+          fi
+
           git push origin HEAD:refs/heads/main
