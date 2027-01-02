@@ -11,7 +11,7 @@
   <a href="https://minireel.github.io/HGhub/">在线文档</a> ·
   <a href="docs/developers/index.md">插件开发</a> ·
   <a href="docs/DEVELOPMENT.md">参与开发</a> ·
-  <a href="https://github.com/Minireel/HGhub/issues">反馈问题</a>
+  <a href="https://github.com/Minireel/HGhub/issues/new/choose">反馈问题</a>
 </p>
 
 HGhub 将浏览、搜索、播放和个人片库放在同一个应用中。通过导入 JavaScript 插件，你可以接入不同内容来源，并使用统一的界面观看与管理内容。
@@ -39,6 +39,18 @@ HGhub 将浏览、搜索、播放和个人片库放在同一个应用中。通�
 
 HGhub 维护播放器与插件接口，第三方内容的可用性由相应来源决定。
 
+## HPP Core
+
+[HPP Core](src-tauri/crates/hpp/) 是 HGhub 的 Rust 插件宿主，已与客户端框架解耦。它负责用 QuickJS 运行插件、管理网络请求和媒体会话，并保存本地片库与观看进度。客户端负责界面、交互和音视频播放。开发者可以独立构建和测试 Core，也可以用 [命令行宿主](src-tauri/crates/hpp/examples/dev_host.rs) 调试插件，无需启动图形界面。
+
+| 组件 | 本分支版本 | 状态 |
+| --- | --- | --- |
+| [HGhub · Tauri 2](src-tauri/Cargo.toml) | `0.0.12` | 当前主线，基于 Tauri 2 和 React |
+| [HPP Core](src-tauri/crates/hpp/Cargo.toml) | `0.0.1` | 独立版本的 Rust 包 `hghub-hpp`，随客户端构建 |
+| [HPP 插件协议](docs/plugin-protocol/07-ecosystem.md) | `1.0.0-dev` | 1.0 开发中，插件声明 `meta.protocol: 1` |
+
+Core 与客户端分别维护版本号。插件兼容性以 `hg.env.protocol` 和宿主实际提供的能力为准，详见[支持状态](docs/developers/status.md)。
+
 ## 文档
 
 **[打开在线文档站 →](https://minireel.github.io/HGhub/)**
@@ -55,7 +67,9 @@ HGhub 维护播放器与插件接口，第三方内容的可用性由相应来�
 
 ## 参与、交流、贡献
 
-欢迎通过 [Issues](https://github.com/Minireel/HGhub/issues) 反馈问题、提出想法，或提交 [Pull Request](https://github.com/Minireel/HGhub/pulls) 参与改进。报告问题时，请附上应用版本、操作系统和复现步骤。
+反馈前请先[搜索已有讨论](https://github.com/Minireel/HGhub/issues?q=is%3Aissue)。[新建 Issue](https://github.com/Minireel/HGhub/issues/new/choose) 时选择故障反馈、功能建议或使用求助，每条聚焦一个问题。提建议时，请说明使用场景、遇到的困难和期望的效果。
+
+提交 [Pull Request](https://github.com/Minireel/HGhub/pulls) 时，Tauri 2 选 `main`，Flutter 选 `hghub-flutter`。标题建议写成 `fix(player): 修复切集后画面停留在上一集的问题`。按 [PR 模板](.github/pull_request_template.md) 说明改动和验证结果，GitHub 会根据[文件路径](.github/labeler.yml)自动添加模块标签。
 
 项目本身由我独立维护，维护者会根据时间与精力处理反馈，不承诺第三方插件或站点持续可用。维护范围与权益反馈方式见[项目声明](docs/PROJECT_POLICY.md)。
 
@@ -70,3 +84,11 @@ HGhub 欢迎您的贡献，任何一个协议都需要大量、长久的踩坑�
 维护者**不提供商业授权，不接受广告、推广或商务合作**，也未授权任何人以本项目名义收费。社区技术贡献与问题反馈不属于商务合作。
 
 项目不运营内容托管服务，与外部内容提供者无官方隶属或背书关系。完整责任边界、维护政策与权益反馈说明见[项目声明](docs/PROJECT_POLICY.md)。
+
+## 分支说明
+
+| 分支 | 定位 | 后续安排 |
+| --- | --- | --- |
+| [`main`](https://github.com/Minireel/HGhub/tree/main) | 当前主分支，基于 Tauri 2 | Flutter 接替主线后保留 Tauri 2 代码，降低维护优先级，不会删除 |
+| [`hghub-flutter`](https://github.com/Minireel/HGhub/tree/hghub-flutter) | 当前主要的迁移和开发分支，重做界面与播放交互 | 解决迁移中的关键问题后，将接替 `main` 成为主线 |
+| [`hghub-nsh`](https://github.com/Minireel/HGhub/tree/hghub-nsh) | 前端框架迁移的实验分支 | 计划近期废弃 |
